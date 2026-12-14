@@ -39,3 +39,30 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Credenciais e variaveis privadas
+.env
+.env.*
+!.env.example
+
+# Backups de desenvolvimento
+*.bak
+*-backup
+*.backup
+
+# Scripts de diagnostico
+diagnostico-*.mjs
+test-turso.mjs
+
+# Arquivos locais de banco de dados
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Arquivos de desenvolvimento
+.next/
+node_modules/
+*.log
+
