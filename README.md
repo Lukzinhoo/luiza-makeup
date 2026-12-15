@@ -35,3 +35,18 @@ Projeto hospedado na Railway com HTTPS.
 ## Direitos reservados
 
 Luiza Gomes Makeup Art - 2026.
+
+
+<!-- LUIZA-LINKS-START -->
+
+## Links oficiais
+
+| Plataforma | Acesso |
+|---|---|
+| Site oficial | [Acessar site](https://luiza-makeup-production.up.railway.app/) |
+| Painel administrativo | [Acessar ADM](https://luiza-makeup-admin.up.railway.app/) |
+
+> O painel administrativo possui acesso restrito mediante autenticacao.
+
+<!-- LUIZA-LINKS-END -->
+
