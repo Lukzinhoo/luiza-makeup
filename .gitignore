@@ -66,3 +66,5 @@ test-turso.mjs
 node_modules/
 *.log
 
+
+backup-admin-*/

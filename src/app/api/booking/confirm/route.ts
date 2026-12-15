@@ -2,12 +2,7 @@
 import { createHash } from "node:crypto";
 import { getDatabase } from "@/lib/database";
 
-const services = [
-  "Make Express / Dia a Dia",
-  "Maquiagem Social",
-  "Maquiagem Glam / Festa",
-  "Maquiagem Artística",
-];
+
 
 export async function POST(request: NextRequest) {
   let body;
@@ -30,7 +25,7 @@ export async function POST(request: NextRequest) {
     typeof token !== "string" ||
     !/^[a-f0-9]{64}$/.test(token) ||
     typeof service !== "string" ||
-    !services.includes(service) ||
+    service.trim().length === 0 || service.length > 200 ||
     typeof name !== "string" ||
     name.trim().length < 3 ||
     name.length > 120 ||
@@ -71,6 +66,11 @@ export async function POST(request: NextRequest) {
           AND hold_token_hash = ?
           AND status = 'held'
           AND expires_at > unixepoch()
+AND EXISTS (
+  SELECT 1 FROM services
+  WHERE name = ?
+  AND is_active = 1
+)
       `,
       args: [
         service,
@@ -79,7 +79,8 @@ export async function POST(request: NextRequest) {
         address.trim(),
         (notes ?? "").trim(),
         id,
-        tokenHash
+        tokenHash,
+        service
       ],
     });
 
@@ -106,3 +107,4 @@ export async function POST(request: NextRequest) {
     db.close();
   }
 }
+

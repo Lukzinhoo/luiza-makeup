@@ -18,12 +18,7 @@ import {
   minutesToTime,
 } from "../lib/booking-config";
 
-const services = [
-  "Make Express / Dia a Dia",
-  "Maquiagem Social",
-  "Maquiagem Glam / Festa",
-  "Maquiagem Artística",
-];
+import { usePublicContent } from "../hooks/usePublicContent";
 
 
 
@@ -53,7 +48,12 @@ function formatPhone(value: string) {
     digits.slice(2, 7) + "-" + digits.slice(7);
 }
 
-export default function BookingCalendar() {
+export default function BookingCalendar({ initialService = "" }: { initialService?: string }) {
+  const { data: publicContent, error: contentError } =
+    usePublicContent();
+
+  const services =
+    publicContent?.services.map(item => item.name) ?? [];
   const [today] = useState(() =>
     new Intl.DateTimeFormat("sv-SE", {
       timeZone: bookingConfig.timezone,
@@ -66,7 +66,7 @@ export default function BookingCalendar() {
 
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
-  const [service, setService] = useState("");
+  const [service, setService] = useState(initialService);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
@@ -183,7 +183,13 @@ export default function BookingCalendar() {
       setHold(reservation);
       setSelectedTime(time);
 
-      setSecondsLeft(600);
+      const currentTime = Math.floor(new Date().getTime() / 1000);
+      const remainingSeconds = Math.max(
+        0,
+        reservation.expiresAt - currentTime
+      );
+
+      setSecondsLeft(remainingSeconds);
     } catch (error) {
       setBookingError(
         error instanceof Error
@@ -314,6 +320,21 @@ export default function BookingCalendar() {
         <div className="booking-protocol">
           <span>Protocolo do agendamento</span>
           <strong>{protocol}</strong>
+
+<button
+  type="button"
+  className="public-secondary"
+  onClick={async () => {
+    try {
+      await navigator.clipboard.writeText(protocol);
+      window.alert("Protocolo copiado!");
+    } catch {
+      window.alert("Selecione e copie o protocolo manualmente.");
+    }
+  }}
+>
+  Copiar protocolo
+</button>
         </div>
 
         <p className="booking-success-footer">
@@ -332,13 +353,13 @@ export default function BookingCalendar() {
       <div className="booking-details">
         <div>
           <Clock size={21} />
-          <strong>1h30</strong>
+          <strong>{publicContent?.settings?.duration_minutes ?? 90} min</strong>
           <span>Duração da make</span>
         </div>
 
         <div>
           <CalendarDays size={21} />
-          <strong>2</strong>
+          <strong>{publicContent?.settings?.max_bookings_per_day ?? 2}</strong>
           <span>Atendimentos por dia</span>
         </div>
       </div>
@@ -583,6 +604,7 @@ export default function BookingCalendar() {
           }}
         >
           <h3>Seus dados</h3>
+{contentError && <p role="alert">{contentError}</p>}
 
           <label>
             Tipo de maquiagem
@@ -632,7 +654,7 @@ export default function BookingCalendar() {
               title="Informe um celular válido com DDD."
               autoComplete="tel"
               value={phone}
-              placeholder="(81) 98401-7739"
+              placeholder="(81) 9XXXX-XXXX"
               onChange={(event) =>
                 setPhone(formatPhone(event.target.value))
               }
@@ -735,6 +757,9 @@ export default function BookingCalendar() {
     </div>
   );
 }
+
+
+
 
 
 

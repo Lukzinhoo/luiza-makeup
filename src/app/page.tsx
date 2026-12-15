@@ -1,5 +1,7 @@
 ﻿"use client";
 import ServiceCatalog from "../components/ServiceCatalog";
+import PublicGallery from "../components/PublicGallery";
+import PublicInformation from "../components/PublicInformation";
 
 
 import { useState } from "react";
@@ -71,6 +73,7 @@ const links = [
 ];
 
 export default function Home() {
+  const [initialService, setInitialService] = useState("");
   const [selected, setSelected] = useState<{
     title: string;
     description: string;
@@ -123,7 +126,7 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 + index * 0.08 }}
               whileTap={{ scale: 0.97 }}
-              onClick={() => setSelected(item)}
+              onClick={() => { setInitialService(""); setSelected(item); }}
             >
               <div className="card-top">
                 <span className="icon-box">
@@ -144,7 +147,7 @@ export default function Home() {
             <button
               key={item.title}
               className="link-item"
-              onClick={() => setSelected(item)}
+              onClick={() => { setInitialService(""); setSelected(item); }}
             >
               <item.icon size={21} strokeWidth={1.6} />
               <span>{item.title}</span>
@@ -192,13 +195,25 @@ export default function Home() {
 
             {selected.title === "Serviços e valores" ? (
   <ServiceCatalog
-    onSchedule={() => setSelected(cards[1])}
+    onSchedule={(service) => { setInitialService(service); setSelected(cards[1]); }}
   />
 ) : (
   selected.title === "Agende seu horário" ? (
-  <BookingCalendar />
+  <BookingCalendar initialService={initialService} />
 ) : (
-  <p>{selected.description}</p>
+  selected.title === "Meu portfólio" ? (
+  <PublicGallery type="portfolio" />
+) : selected.title === "Depoimentos de clientes" ? (
+  <PublicGallery type="testimonials" />
+) : (
+  <PublicInformation
+  type={selected.title}
+  onSchedule={() => {
+    setInitialService("");
+    setSelected(cards[1]);
+  }}
+/>
+)
 )
 )}
 
@@ -214,6 +229,8 @@ export default function Home() {
     </main>
   );
 }
+
+
 
 
 
